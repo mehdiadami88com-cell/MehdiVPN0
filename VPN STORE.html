@@ -38,11 +38,7 @@ input,textarea{border:2px solid #00c8ff;border-radius:3px;background:#0b141d}
 #tabs button,#plans button,#go,#order,#tg{border-radius:0;border:0;font-weight:900;clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px)}
 #tabs button,#plans button{background:#142331;color:#fff}
 #go,#order,#tg,#tabs button[aria-pressed="true"],#plans button[aria-pressed="true"]{background:linear-gradient(120deg,#00c8ff,#00ff87 55%,#ffe600);color:#03131a}
-#cards{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
-#cards button{background:#142331;color:#fff;border:0;border-radius:0;padding:.5rem}
-#cards button[aria-pressed="true"]{background:linear-gradient(120deg,#00c8ff,#00ff87 55%,#ffe600);color:#03131a;font-weight:900}
-#cards small{display:block;filter:blur(6px);user-select:none;transition:filter .3s}
-#cards [aria-pressed="true"] small{filter:none;user-select:all}
+#tabs button{padding:.45rem;font-size:.95rem}
 </style>
 </head>
 <body>
@@ -73,13 +69,6 @@ input,textarea{border:2px solid #00c8ff;border-radius:3px;background:#0b141d}
 <label for="vol">حجم دلخواه (گیگابایت)</label>
 <input id="vol" inputmode="numeric" placeholder="مثلاً ۲۰">
 <p id="price" role="status"></p>
-<p>کارت واریز را انتخاب کنید:</p>
-<div id="cards">
-<button type="button" data-card="مهدی آدمی" aria-pressed="false">مهدی آدمی<br><small dir="ltr">6104-3374-7531-3381</small></button>
-<button type="button" data-card="ماهان اردلان پور" aria-pressed="false">ماهان اردلان پور<br><small dir="ltr">5859-8310-8482-2005</small></button>
-</div>
-<label for="receipt">متن رسید واریز</label>
-<textarea id="receipt" rows="4" placeholder="متن پیامک واریز یا شماره پیگیری"></textarea>
 <button id="order" type="button">ارسال سفارش در تلگرام</button>
 </section>
 <script>
@@ -114,18 +103,18 @@ document.querySelectorAll('#plans button').forEach(b=>b.onclick=()=>{
 });
 $('order').onclick=()=>{
   if(!ok(vol())){$('price').textContent='حجم را به صورت عدد صحیح بنویسید.';return}
-  const text=`سلام، سفارش جدید دارم:
-سرویس: ${plan().innerText.replace(/\n/g,' — ')}
-حجم: ${vol().toLocaleString('fa-IR')} گیگابایت
-مبلغ: ${money()}`;
   const full=$('full').value.trim(),phone=$('phone').value.trim();
   if(!full||!phone){$('price').textContent='نام و شماره تماس را بنویسید.';return}
   const name=$('sub').value.trim();
   if(!name){$('price').textContent='Username را بنویسید.';return}
-  if(!document.querySelector('#cards [aria-pressed="true"]')){$('price').textContent='کارت واریز را انتخاب کنید.';return}
-  const rec=$('receipt').value.trim();
-  if(!rec){$('price').textContent='اول متن رسید را بنویسید.';return}
-  location.href='tg://resolve?domain=VpNSTORE_14&text='+encodeURIComponent(text+'\nنام: '+full+'\nشماره: '+phone+'\nUsername: '+name+'\nواریز به کارت: '+document.querySelector('#cards [aria-pressed="true"]').dataset.card+'\nرسید واریز: '+rec);
+  const text=`سلام، سفارش جدید دارم:
+سرویس: ${plan().innerText.replace(/\n/g,' — ')}
+حجم: ${vol().toLocaleString('fa-IR')} گیگابایت
+مبلغ: ${money()}
+نام: ${full}
+شماره: ${phone}
+Username: ${name}`;
+  location.href='tg://resolve?domain=VpNSTORE_14&text='+encodeURIComponent(text);
   $('price').textContent='تلگرام باز شد؛ دکمه ارسال را بزنید.';
 };
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{
@@ -133,10 +122,6 @@ document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{
     x.setAttribute('aria-pressed',x===b);
     $(x.dataset.sec).hidden=x!==b;
   });
-});
-document.querySelectorAll('#cards button').forEach(b=>b.onclick=()=>{
-  document.querySelectorAll('#cards button').forEach(x=>x.setAttribute('aria-pressed',x===b));
-  const tg=$('tg'); if(tg) tg.hidden=true;
 });
 </script>
 </body>
